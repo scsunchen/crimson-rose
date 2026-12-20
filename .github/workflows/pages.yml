@@ -30,26 +30,31 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, time, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+
           base = os.environ["SITE_BASE"].rstrip("/")
           paths = [l.strip() for l in open("manifest.txt", encoding="utf-8") if l.strip()]
           os.makedirs("_site", exist_ok=True)
-          total = 0
-          for p in paths:
+
+          def fetch(p):
               dst = os.path.join("_site", p)
               os.makedirs(os.path.dirname(dst) or "_site", exist_ok=True)
               for attempt in range(4):
                   try:
                       with urllib.request.urlopen(f"{base}/{p}", timeout=180) as r:
                           data = r.read()
-                      open(dst, "wb").write(data)
-                      total += len(data)
-                      break
+                      with open(dst, "wb") as f:
+                          f.write(data)
+                      return len(data)
                   except Exception:
                       if attempt == 3:
                           raise
                       time.sleep(2 ** attempt)
+
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              sizes = list(pool.map(fetch, paths))
           open("_site/.nojekyll", "w").close()
-          print(f"fetched {len(paths)} files, {total/1048576:.2f} MB")
+          print(f"fetched {len(paths)} files, {sum(sizes)/1048576:.2f} MB")
           PY
 
       - uses: actions/configure-pages@v5
