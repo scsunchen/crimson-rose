@@ -23,40 +23,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Bootstrap site files if missing
-        run: |
-          if [ -f index.html ]; then
-            echo "site files already in repository, skip bootstrap"
-            exit 0
-          fi
-          python3 - <<'PY'
-          import os, time, urllib.request
-          from concurrent.futures import ThreadPoolExecutor
-          base = "https://4kta5sryebrqb.doubao.link/app/app_17mbp8gbmnt"
-          paths = [l.strip() for l in open("manifest.txt", encoding="utf-8") if l.strip()]
-          def fetch(p):
-              dst = p
-              os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
-              for attempt in range(4):
-                  try:
-                      with urllib.request.urlopen(f"{base}/{p}", timeout=180) as r:
-                          data = r.read()
-                      open(dst, "wb").write(data)
-                      return len(data)
-                  except Exception:
-                      if attempt == 3:
-                          raise
-                      time.sleep(2 ** attempt)
-          with ThreadPoolExecutor(max_workers=8) as pool:
-              sizes = list(pool.map(fetch, paths))
-          print(f"bootstrapped {len(paths)} files, {sum(sizes)/1048576:.2f} MB")
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "chore(site): 首次写入站点文件 [skip ci]" || true
-          git push || true
-
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -68,14 +34,20 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Verify live site
+      - name: Switch Pages to branch source and wait
         if: always()
         run: |
-          echo "== waiting for Pages CDN"
-          for i in 1 2 3 4 5 6; do
-            code=$(curl -sS -o /tmp/live.html -w "%{http_code}" "https://sccsunchen.github.io/crimson-rose/")
-            echo "attempt $i -> http=$code size=$(wc -c < /tmp/live.html)"
+          echo "== PUT pages config (legacy, main /)"
+          curl -s -X PUT \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages" \
+            -d '{"build_type":"legacy","source":{"branch":"main","path":"/"}}' | head -c 400
+          echo
+          for i in $(seq 1 12); do
+            sleep 15
+            code=$(curl -sS -o /tmp/live.html -w "%{http_code}" "https://scsunchen.github.io/crimson-rose/")
+            echo "check $i -> http=$code size=$(wc -c < /tmp/live.html)"
             if [ "$code" = "200" ]; then break; fi
-            sleep 10
           done
           grep -o "<title>[^<]*</title>" /tmp/live.html || true
