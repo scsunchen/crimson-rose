@@ -14,9 +14,6 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-env:
-  SITE_BASE: https://4kta5sryebrqb.doubao.link/app/app_17mbp8gbmnt
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -26,49 +23,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch site files
+      - name: Bootstrap site files if missing
         run: |
+          if [ -f index.html ]; then
+            echo "site files already in repository, skip bootstrap"
+            exit 0
+          fi
           python3 - <<'PY'
           import os, time, urllib.request
           from concurrent.futures import ThreadPoolExecutor
-
-          base = os.environ["SITE_BASE"].rstrip("/")
+          base = "https://4kta5sryebrqb.doubao.link/app/app_17mbp8gbmnt"
           paths = [l.strip() for l in open("manifest.txt", encoding="utf-8") if l.strip()]
-          os.makedirs("_site", exist_ok=True)
-
           def fetch(p):
-              dst = os.path.join("_site", p)
-              os.makedirs(os.path.dirname(dst) or "_site", exist_ok=True)
+              dst = p
+              os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
               for attempt in range(4):
                   try:
                       with urllib.request.urlopen(f"{base}/{p}", timeout=180) as r:
                           data = r.read()
-                      with open(dst, "wb") as f:
-                          f.write(data)
+                      open(dst, "wb").write(data)
                       return len(data)
                   except Exception:
                       if attempt == 3:
                           raise
                       time.sleep(2 ** attempt)
-
           with ThreadPoolExecutor(max_workers=8) as pool:
               sizes = list(pool.map(fetch, paths))
-          print(f"fetched {len(paths)} files, {sum(sizes)/1048576:.2f} MB")
+          print(f"bootstrapped {len(paths)} files, {sum(sizes)/1048576:.2f} MB")
           PY
-
-      - name: Sync files into repository
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp -a _site/. ./
-          rm -rf _site
-          if [ -n "$(git status --porcelain)" ]; then
-            git add -A
-            git commit -m "chore(site): 同步站点文件 [skip ci]"
-            git push
-          else
-            echo "site files already in sync"
-          fi
+          git add -A
+          git commit -m "chore(site): 首次写入站点文件 [skip ci]" || true
+          git push || true
 
       - uses: actions/configure-pages@v5
         with:
