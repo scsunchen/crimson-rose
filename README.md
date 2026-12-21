@@ -12,7 +12,7 @@ Three.js 实时渲染的水晶玫瑰礼物馆（星河玫瑰主题改色版）�
 
 ## 部署
 
-推送到 `main` 即触发 GitHub Actions：按 `manifest.txt` 拉取站点文件到 `_site/`，再由 `actions/deploy-pages` 发布到 GitHub Pages。
+Pages 已开启（Source: GitHub Actions）。推送到 `main` 即触发构建：按 `manifest.txt` 拉取站点文件到 `_site/`，再由 `actions/deploy-pages` 发布。
 
 线上页面：https://sccsunchen.github.io/crimson-rose/
 
