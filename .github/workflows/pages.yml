@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -53,9 +53,22 @@ jobs:
 
           with ThreadPoolExecutor(max_workers=8) as pool:
               sizes = list(pool.map(fetch, paths))
-          open("_site/.nojekyll", "w").close()
           print(f"fetched {len(paths)} files, {sum(sizes)/1048576:.2f} MB")
           PY
+
+      - name: Sync files into repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a _site/. ./
+          rm -rf _site
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore(site): 同步站点文件 [skip ci]"
+            git push
+          else
+            echo "site files already in sync"
+          fi
 
       - uses: actions/configure-pages@v5
         with:
@@ -63,7 +76,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: .
 
       - id: deployment
         uses: actions/deploy-pages@v4
