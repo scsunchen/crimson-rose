@@ -1,209 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black" />
-<meta name="theme-color" content="#000000" />
-<title>Merry Christmas · 粉雪爱心圣诞树</title>
-<link rel="icon" href="data:," />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1" />
+  <meta name="theme-color" content="#05060c" />
+  <title>粉雪圣诞树 · PINK SNOW</title>
+  <script type="module" crossorigin src="./assets/main-BNdQZOfC.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/style-BJRS7i1Y.css">
+</head>
+<body data-palette="pink">
+  <div id="host"></div>
 
-<link id="offline-fonts" rel="stylesheet" href="assets/first-fonts.ed562d801c1d.css">
-
-
-<link rel="stylesheet" href=".assets/site.63439636cb06.css">
-<link rel="stylesheet" href=".assets/studio.f4e80619d57a.css">
-<meta name="gift-cover" content="assets/gallery-pink-384.3c935d616e84.webp"><link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Ma+Shan+Zheng&family=Great+Vibes&family=Pinyon+Script&display=swap"><style>#shareModal,#followPrompt{display:none!important}</style></head>
-<body class="editor"><a class="edition-back" href="gallery.html" title="返回礼物馆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>礼物馆</a>
-<canvas id="gl"></canvas>
-
-<aside id="codePanel" aria-label="christmas.py 代码">
-  <div class="code-title">christmas.py</div>
-  <div class="code-divider"></div>
-  <div id="codeLines"></div>
-</aside>
-
-<section id="greetingPanel" aria-label="圣诞祝福">
-  <div id="titleWrap"><div id="titleScript">Merry Christmas</div></div>
-  <div id="toLine"></div>
-  <div id="poemLines"></div>
-  <div id="sigLine"></div>
-  <button id="btnMobileWishCard" type="button" aria-label="轻触开启圣诞信笺"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg><span>轻触拆信</span></button>
-</section>
-<canvas id="textFx" aria-hidden="true"></canvas>
-
-<div id="editorDock" hidden>
-  <button type="button" id="btnDockToggle" aria-label="展开工具栏" aria-expanded="false" aria-controls="controls" title="展开工具栏">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m14.5 5-7 7 7 7"/></svg>
-  </button>
-  <div class="dock-track"><div id="controls" inert aria-hidden="true" role="toolbar" aria-label="风格与播放控制">
-  <div class="dock-tools">
-  <div class="swatch-group" id="swatchGroup"></div>
-  <button class="ctrl-btn" id="btnReplay" type="button" title="重播开场 (R)">重播</button>
-  <button class="ctrl-btn" id="btnPause" type="button" title="暂停 / 继续 (Space)">暂停</button>
-  <button class="ctrl-btn" id="btnMusic" type="button" title="背景音乐开关 (M)">音乐</button>
-  <button class="ctrl-btn" id="btnTrack" type="button" aria-label="曲目：星光序曲" aria-haspopup="menu" aria-expanded="false">曲目</button>
-  <button class="ctrl-btn active" id="btnCode" type="button" title="代码显示开关 (C)">代码</button>
-  <button class="ctrl-btn" id="btnTopper" type="button" title="切换树顶图形 (T)">顶饰</button>
-  <button class="ctrl-btn" id="btnScene" type="button" aria-expanded="false" aria-controls="quickPopover" aria-haspopup="menu">场景</button>
-  <button class="ctrl-btn" id="btnLight" type="button" title="切换呼吸灯效 (L)">灯效</button>
-  <button class="ctrl-btn" id="btnAlbum" type="button" title="图片电子相册管理">相册</button>
+  <div class="brand">
+    <h1>粉雪圣诞树</h1>
+    <p>P I N K&nbsp;&nbsp;S N O W</p>
   </div>
-  <button class="ctrl-btn" id="btnShare" type="button" aria-haspopup="dialog" aria-controls="shareModal">分享</button>
 
-</div>
-</div>
-</div>
-<div id="quickPopover" role="menu" aria-label="场景、顶饰、灯效、相册与曲目快捷选项"></div>
-<button id="btnRestoreUi" type="button">显示控制</button>
-  <section id="giftPrelude" aria-label="圣诞礼物">
-    <div class="gift-title">
-      <div class="gift-ornament" aria-hidden="true"><svg width="32" height="32" viewBox="-16 -16 32 32" fill="currentColor"><path d="M0-16Q1-2 11 0Q1 2 0 16Q-1 2-11 0Q-1-2 0-16Z"/><path d="M-7-7L0-2 7-7 2 0 7 7 0 2-7 7-2 0Z" opacity=".82"/></svg></div>
-      <h1 lang="en">Merry Christmas</h1>
-      <div id="giftRecipient" dir="auto"></div>
-    </div>
-  </section>
+  <a class="nav-link" href="gallery.html">
+    <svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.4 10v9.4h11.2V10"/></svg>
+    礼物馆
+  </a>
 
-<div id="shareModal" role="dialog" aria-modal="true" aria-label="自定义与分享">
-  <div class="share-card">
-    <div class="share-hdr">
-      <div class="studio-tabs">
-        <button id="editTab" type="button" aria-pressed="true">写祝福</button>
-        <button id="cardTab" type="button" aria-pressed="false">二维码贺卡</button>
-        <button id="historyTab" type="button" aria-pressed="false">我的分享</button>
-      </div>
-      <button type="button" id="previewGift" aria-label="完整预览" title="预览好友收到的礼物，不消耗生成次数"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>完整预览</button>
-      <button class="share-close" id="btnCloseShare" type="button" aria-label="关闭">&times;</button>
-    </div>
-    <div id="composition">
-      <div id="editPanel">
-        <div class="share-field" id="palettePicker"><label>圣诞树配色</label><div id="editorColors" aria-label="圣诞树配色"></div></div>
-        <div class="share-field"><div class="scene-label"><label>场景背景</label><button id="editorCode" type="button" role="switch" aria-checked="false">开场代码<span aria-hidden="true"></span></button></div><div id="editorScenes" role="group" aria-label="场景背景"></div></div>
-            <div class="share-field">
-      <label for="inputTo">称呼</label>
-      <input id="inputTo" type="text" maxlength="28" placeholder="TO: 特别的你" />
-    </div>
-    <div class="share-field">
-      <label for="inputPoem">祝福语 · 最多 6 行</label>
-      <textarea id="inputPoem" rows="5" maxlength="160" placeholder="留空则使用默认祝福语"></textarea>
-    </div>
-    <div class="share-field">
-      <label for="inputSig">底部签名</label>
-      <input id="inputSig" type="text" maxlength="24" placeholder="抖音@你的昵称" />
-    </div>
-    <div class="share-field">
-      <label>顶部图形</label>
-      <div class="share-chips" id="modalTopperRow"></div>
-    </div>
-    <div class="share-field">
-      <label>呼吸灯效</label>
-      <div class="share-chips" id="modalLightRow"></div>
-    </div>
-    <div class="share-field">
-      <label>背景音乐</label>
-      <div class="share-chips" id="modalTrackRow"></div>
-    </div>
+  <div class="hint">轻触 · 让雪落下来</div>
 
-        <div class="album-line"><span class="share-album-hint" id="shareAlbumHint"></span><button id="editPhotos" type="button">管理相册 ›</button></div>
-        <button id="toCard" type="button" class="studio-main">下一步 · 选择贺卡</button>
-        <div class="share-actions">
-          <button class="share-btn" id="btnExportPng" type="button">保存圣诞树画面 · PNG</button>
-        </div>
-      </div>
-      <div id="cardPanel">
-        <div class="stage">
-          <button type="button" id="prevStyle" aria-label="上一款">‹</button>
-          <button type="button" id="zoomCard" aria-label="放大预览"><canvas id="cardPreview" width="540" height="810"></canvas></button>
-          <button type="button" id="nextStyle" aria-label="下一款">›</button>
-        </div>
-        <div id="chooseStyle" aria-label="贺卡样式"></div>
-        <div id="filmChoices" hidden></div>
-        <div class="validity">
-          <span>链接有效 10 天</span>
-          <span id="quotaText" role="status">正在查询剩余额度…</span>
-          <button id="retryQuota" type="button" hidden>重新查询</button>
-          <span id="quotaReset" hidden></span>
-        </div>
-        <div id="beforePublish">
-          <div id="verification"></div>
-          <button id="createCard" type="button" class="studio-main" disabled aria-describedby="quotaText quotaReset">生成链接与二维码</button>
-          <p id="uploadHint"></p>
-        </div>
-        <div id="afterPublish" hidden>
-          <div class="result-link"><a id="openGiftLink" target="_blank" rel="noopener noreferrer">打开礼物 ↗</a><span id="deadline"></span></div>
-          <div class="result-buttons"><button type="button" class="share-btn" id="copyGiftLink">复制链接</button><button type="button" class="studio-main" id="savePoster">保存二维码贺卡</button></div>
-          <p>点贺卡可放大，手机上可长按保存。换样式可沿用此链接。</p>
-        </div>
-      </div>
-    </div>
-    <div id="historyPanel" hidden><h3>我的分享</h3><p>仅保留此浏览器创建的记录。撤销后，链接和二维码都会失效。</p><div id="historyItems"></div></div>
-    <p id="studioMessage" aria-live="polite"></p>
-    <dialog id="fullCard" aria-label="贺卡大图"><img alt="贺卡大图"><button type="button" aria-label="关闭大图">×</button></dialog>
-    <dialog id="followPrompt" aria-label="关注邀请" aria-describedby="followNote">
-      <button type="button" id="followClose" aria-label="关闭关注邀请">×</button>
-      <div class="follow-kicker" aria-hidden="true"><span>✦</span>Merry Christmas<span>✦</span></div>
-      <h2>喜欢这棵圣诞树吗？</h2>
-      <p>来抖音关注我，下一份惊喜见。</p>
-      <img id="followImage" src="assets/douyin.de029d4d5f0f.png" width="1055" height="1575" loading="lazy" alt="某某某的抖音名片">
-      <p id="followFeedback" role="status">保存名片后，用抖音扫一扫识别</p>
-      <div class="follow-actions">
-        <a id="followSave" download="某某某-抖音名片.png">保存名片</a>
-        <button type="button" id="followCopy">复制抖音号</button>
-      </div>
-      <button type="button" id="followContinue">继续生成贺卡</button>
-      <small id="followNote">关注随心，贺卡免费制作</small>
-    </dialog>
-  </div>
-</div>
-<div id="albumModal" role="dialog" aria-modal="true" aria-label="图片电子相册管理"><div class="album-modal-card"><div class="album-modal-hdr"><div class="album-modal-title">图片电子相册</div><button class="share-close" id="btnCloseAlbum" type="button" aria-label="关闭">&times;</button></div><div class="album-upload-row"><label class="album-upload-btn" for="inputPhotos">选择照片</label><input id="inputPhotos" type="file" accept="image/*" multiple hidden /><button class="album-clear-btn" id="btnClearAlbum" type="button" style="display:none">清空相册</button><button id="restoreAlbum" class="album-clear-btn" type="button">恢复默认 12 张</button></div><input id="replaceOne" type="file" accept="image/*" hidden><div class="album-count" id="albumCount"></div><div class="album-grid" id="albumGrid"></div><div class="album-note" id="albumNote" role="status">生成链接时才会上传自选照片。</div><div class="album-modal-actions"><button class="album-act-btn primary" id="btnAlbumSave" type="button">保存</button></div></div></div>
-<div id="photoCard" role="dialog" aria-label="电子相册大图"><div class="photo-card-frame" id="photoCardFrame"><img id="photoCardImg" alt="相册照片" draggable="false" /><button id="btnPhotoPrev" class="photo-edge-btn" type="button" aria-label="上一张">&#8249;</button><button id="btnPhotoNext" class="photo-edge-btn" type="button" aria-label="下一张">&#8250;</button><span id="photoCardCount">1 / 1</span><button id="btnPhotoClose" type="button" aria-label="关闭大图">&times;</button></div></div><div id="mobileWishModal" role="dialog" aria-modal="true" aria-label="圣诞祝福信笺"><div class="mwish-card" id="mWishCard"><div class="mwish-dust" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div><button type="button" class="mwish-close" id="btnMobileWishClose" aria-label="关闭祝福">&times;</button><div class="mwish-kicker">&#10022; CHRISTMAS LETTER &#10022;</div><div class="mwish-script">Merry Christmas</div><div class="mwish-divider"></div><div class="mwish-content"><div class="mwish-to" id="mWishTo"></div><div class="mwish-poem" id="mWishPoem"></div><div class="mwish-footer"><div class="mwish-seal">&#10022;</div><div class="mwish-sig" id="mWishSig"></div></div></div></div><div class="mwish-hint">轻触空白处收起信笺</div></div>
-<div id="shareToast" role="status" aria-live="polite"></div>
-<div id="err"></div>
-<audio id="bgmAudio" loop preload="metadata" src=".assets/bgm.5742542091cf.m4a"></audio>
-<script id="music-library" type="application/json">[{"id":"winter-wish","label":"冬夜心愿","src":".assets/music-winter-wish.3cbdb00cd5f4.m4a"},{"id":"warm-letter","label":"暖冬来信","src":".assets/music-warm-letter.9975219814d1.m4a"}]</script>
-
-
-<script defer src="assets/qr.e9110a9effc0.js" data-unit="qr"></script>
-<script defer src="assets/cards.685dafe4f30d.js" data-unit="cards"></script>
-<script defer src="assets/studio.704cda59410d.js" data-unit="studio"></script>
-<script defer src="assets/editor.4991f1247e00.js" data-unit="editor"></script>
-<script defer src="assets/launch.ce79af9a2c49.js" data-scope="pink"></script>
-<script defer fetchpriority="low" src=".assets/default-photos.5593907eb457.js"></script>
-<dialog id="previewDialog" aria-label="完整预览"><button type="button" id="exitPreview">‹ 返回编辑</button></dialog><script>
-(function(){
-  var tries = 0;
-  function hook(){
-    var btns = [].slice.call(document.querySelectorAll('#controls .ctrl-btn'));
-    var b = btns.filter(function(x){ return x.textContent.trim() === '\u5206\u4eab'; })[0];
-    if(!b){ if(tries++ < 60) setTimeout(hook, 250); return; }
-    var nb = b.cloneNode(true);
-    nb.textContent = '\u590d\u5236\u94fe\u63a5';
-    b.replaceWith(nb);
-    nb.onclick = function(ev){
-      if(ev){ ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation(); }
-      var t = location.href, ok = false;
-      var done = function(){
-        nb.textContent = ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25';
-        setTimeout(function(){ nb.textContent = '\u590d\u5236\u94fe\u63a5'; }, 1800);
-      };
-      var fallback = function(){
-        try{
-          var ta = document.createElement('textarea');
-          ta.value = t; ta.setAttribute('readonly','');
-          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
-          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
-          ok = document.execCommand('copy'); ta.remove();
-        }catch(e){ ok = false; }
-        done();
-      };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(t).then(function(){ ok = true; done(); }, fallback);
-      }else{ fallback(); }
-      return false;
-    };
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
-})();
-</script></body>
+  <div id="loader"><div class="ring"></div></div>
+</body>
 </html>

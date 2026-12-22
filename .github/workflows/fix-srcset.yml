@@ -1,0 +1,24 @@
+name: Fix root-absolute asset paths
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rewrite /assets/ to relative in html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in *.html; do
+            before=$(grep -o '/assets/' "$f" | wc -l)
+            perl -i -pe 's{(?<![\w:/])/assets/}{assets/}g' "$f"
+            after=$(grep -o '/assets/' "$f" | wc -l)
+            echo "$f: $before -> $after"
+          done
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to change"; else git commit -m "fix: srcset 中的 /assets/ 改为相对路径（修复高倍屏封面 404）" && git push; fi

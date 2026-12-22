@@ -1,0 +1,57 @@
+name: Probe3 render
+
+on:
+  workflow_dispatch:
+
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install
+        run: npm i puppeteer@23 >/dev/null 2>&1 && echo installed
+      - name: Render
+        run: |
+          cat > r.js <<'JS'
+          const puppeteer = require('puppeteer');
+          const fs = require('fs');
+          (async () => {
+            const base = 'https://scsunchen.github.io/crimson-rose/';
+            const pages = ['', 'gallery.html'];
+            const browser = await puppeteer.launch({
+              args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+                     '--no-sandbox','--disable-setuid-sandbox','--ignore-gpu-blocklist','--enable-webgl'],
+              defaultViewport: { width: 390, height: 844 }
+            });
+            for (let k = 0; k < pages.length; k++) {
+              const page = await browser.newPage();
+              const logs = [];
+              page.on('console', m => logs.push(`[${m.type()}] ${m.text().slice(0,150)}`));
+              page.on('pageerror', e => logs.push(`[pageerror] ${String(e).slice(0,150)}`));
+              page.on('response', r => { if (r.status() >= 400) logs.push(`[${r.status()}] ${r.url().slice(0,110)}`); });
+              try { await page.goto(base + pages[k], { waitUntil: 'load', timeout: 90000 }); }
+              catch (e) { logs.push('[goto] ' + e.message); }
+              await new Promise(r => setTimeout(r, 18000));
+              await page.screenshot({ path: `s${k}.jpg`, type: 'jpeg', quality: 55 });
+              const info = await page.evaluate(() => {
+                const cs = getComputedStyle(document.body);
+                return { title: document.title, bg: cs.backgroundColor,
+                  canvases: [...document.querySelectorAll('canvas')].map(c => c.width + 'x' + c.height),
+                  dockButtons: document.querySelectorAll('#editorDock button, .dock button').length,
+                  audio: !!document.querySelector('#audio'),
+                  imgs: [...document.images].map(i => i.src.split('/').pop() + ':' + (i.complete && i.naturalWidth > 0 ? 'ok' : 'FAIL')).slice(0, 8),
+                  text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 160) };
+              });
+              console.log(`INFO${k} ` + JSON.stringify(info));
+              logs.slice(0, 15).forEach(l => console.log(`  LOG${k} ${l}`));
+              await page.close();
+            }
+            for (let k = 0; k < pages.length; k++) {
+              const data = fs.readFileSync(`s${k}.jpg`).toString('base64');
+              console.log(`SHOT${k}_START`);
+              for (let i = 0; i < data.length; i += 1200) console.log(data.slice(i, i + 1200));
+              console.log(`SHOT${k}_END`);
+            }
+            await browser.close();
+          })();
+          JS
+          node r.js

@@ -1,0 +1,55 @@
+name: Probe4 dpr3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install
+        run: npm i puppeteer@23 >/dev/null 2>&1 && echo installed
+      - name: Render
+        run: |
+          cat > r.js <<'JS'
+          const puppeteer = require('puppeteer');
+          const fs = require('fs');
+          (async () => {
+            const base = 'https://scsunchen.github.io/crimson-rose/';
+            const pages = ['gallery.html', ''];
+            const browser = await puppeteer.launch({
+              args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+                     '--no-sandbox','--disable-setuid-sandbox','--ignore-gpu-blocklist','--enable-webgl'],
+              defaultViewport: { width: 390, height: 844, deviceScaleFactor: 3 }
+            });
+            for (let k = 0; k < pages.length; k++) {
+              const page = await browser.newPage();
+              const logs = [];
+              page.on('response', r => { if (r.status() >= 400) logs.push(`[${r.status()}] ${r.url().slice(0,130)}`); });
+              page.on('pageerror', e => logs.push(`[pageerror] ${String(e).slice(0,130)}`));
+              try { await page.goto(base + pages[k], { waitUntil: 'load', timeout: 90000 }); }
+              catch (e) { logs.push('[goto] ' + e.message); }
+              await new Promise(r => setTimeout(r, 16000));
+              await page.screenshot({ path: `s${k}.jpg`, type: 'jpeg', quality: 55 });
+              const info = await page.evaluate(() => ({
+                title: document.title,
+                dpr: window.devicePixelRatio,
+                imgs: [...document.images].map(i => {
+                  const cur = i.currentSrc || i.src;
+                  return cur.split('/').pop() + ':' + (i.complete && i.naturalWidth > 0 ? 'ok' : 'FAIL');
+                }).slice(0, 8)
+              }));
+              console.log(`INFO${k} ` + JSON.stringify(info));
+              logs.slice(0, 12).forEach(l => console.log(`  LOG${k} ${l}`));
+              await page.close();
+            }
+            for (let k = 0; k < pages.length; k++) {
+              const data = fs.readFileSync(`s${k}.jpg`).toString('base64');
+              console.log(`SHOT${k}_START`);
+              for (let i = 0; i < data.length; i += 1200) console.log(data.slice(i, i + 1200));
+              console.log(`SHOT${k}_END`);
+            }
+            await browser.close();
+          })();
+          JS
+          node r.js

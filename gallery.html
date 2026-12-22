@@ -1,120 +1,40 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><script>
-(function(){
-  var AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC) return;
-  var shared = null;
-  function ensure(){
-    if(!shared){ try{ shared = new AC(); }catch(e){ return null; } }
-    if(shared && shared.state === 'suspended'){ try{ shared.resume(); }catch(e){} }
-    return shared;
-  }
-  function Wrapped(){ var c = ensure(); if(!c) throw new Error('audio unsupported'); return c; }
-  Wrapped.prototype = AC.prototype;
-  window.AudioContext = Wrapped;
-  if(window.webkitAudioContext) window.webkitAudioContext = Wrapped;
-  var warm = function(){ ensure(); };
-  document.addEventListener('pointerdown', warm, true);
-  document.addEventListener('touchstart', warm, true);
-  document.addEventListener('click', warm, true);
-})();
-</script>
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#090c20">
-  <title>礼物馆 · A Gift for You</title>
-  <link rel="icon" href="data:,">
-  <link rel="preload" href="assets/gallery-script.a2cd2d9da9b4.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/gallery.54c9c9f34379.css">
-  <script src="assets/gallery.4c4ad4c29c72.js" defer></script>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Ma+Shan+Zheng&family=Great+Vibes&family=Pinyon+Script&display=swap"><style>
-.mine{display:none!important}
-</style></head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>礼物馆 · GIFT GALLERY</title>
+  <link rel="stylesheet" crossorigin href="./assets/style-BJRS7i1Y.css">
+</head>
 <body>
-  <svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <symbol id="star" viewBox="0 0 20 24"><path d="M10 0c.9 9.3 1.8 10.5 10 12-8.2.9-9.2 2.7-10 12C9.2 14.7 8.2 13 0 12 8.2 10.6 9.1 9.3 10 0" fill="currentColor" stroke="none"/></symbol>
-      <symbol id="history" viewBox="0 0 24 24"><path d="M3.5 5V10H8.5M3.5 10a9 9 0 1 1 .9 7M12 7v5l3 2"/></symbol>
-      <symbol id="moon" viewBox="0 0 40 44"><path d="M21 4a18 18 0 1 0 16 24A16 16 0 0 1 21 4Z"/><use href="#star" x="24" y="7" width="12" height="14"/></symbol>
-      <symbol id="music" viewBox="0 0 24 24"><path d="M9 17.5V6.2l11-2.5V15M9 10l11-2.5"/><ellipse cx="6" cy="17.9" rx="3" ry="2.4"/><ellipse cx="17" cy="15.4" rx="3" ry="2.4"/></symbol>
-      <symbol id="playing" viewBox="0 0 24 24"><path d="M3.5 10v4M8 6v12m4-15v18m4-14v10m4.5-7v4"/></symbol>
-      <symbol id="gift" viewBox="0 0 24 24"><path d="M4.2 11.3v9h15.6v-9M2.6 7.6h18.8v3.7H2.6zM12 7.6v12.7M12 7.5C11.5 4.6 10 2.6 7.7 2.6c-3.6 0-3.9 5 0 5M12 7.5c.5-2.9 2-4.9 4.3-4.9 3.6 0 3.9 5 0 5"/></symbol>
-      <symbol id="arrow" viewBox="0 0 22 20"><path d="M2 10h17M13 4l6 6-6 6"/></symbol>
-      <symbol id="gem" viewBox="0 0 36 42"><path d="M18 1 21.5 16 34 21 21.5 25 18 41 14 25 2 21 14 16Z"/><path d="M18 2v38M4 21h28M9 10l18 22M27 10 9 32" stroke-width=".75"/></symbol>
-      <symbol id="shoot" viewBox="0 0 48 48"><path d="m24 4 3 15 13 5-13 4-3 16-3-16-13-4 13-5Z"/><path d="M11 11l7 7m12 12 7 7m-26 0 7-7m12-12 7-7"/><circle cx="24" cy="24" r="3" fill="currentColor"/></symbol>
-    </defs>
-  </svg>
-  <div class="sky" aria-hidden="true"><div class="dust"></div><canvas id="snow"></canvas></div>
-  <div class="page">
-    <header>
-      <div class="brand"><svg class="emblem" aria-hidden="true"><use href="#gift"/></svg>礼物馆</div>
-      <nav>
-        <button class="sound" aria-label="播放音乐" aria-pressed="false" title="播放音乐"><svg><use href="#music"/></svg></button>
-        <button class="mine" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#history"/></svg>我的分享</button>
-      </nav>
-    </header>
-    <div class="ornaments" aria-hidden="true">
-      <i><svg><use href="#moon"/></svg></i><i><svg><use href="#shoot"/></svg></i>
-      <i><svg><use href="#star"/></svg></i><i><svg><use href="#gem"/></svg></i>
-      <i><svg><use href="#shoot"/></svg></i><i><svg><use href="#star"/></svg></i>
+  <div class="gallery">
+    <div class="gallery-head">
+      <div class="script">A Gift for You</div>
+      <div class="sub">把想说的话，变成一份可以打开的礼物</div>
     </div>
-    <main>
-      <div class="heading">
-        <h1 lang="en">A Gift for You</h1>
-        <p><span></span>把想说的话，变成一份可以打开的礼物<span></span></p>
-      </div>
-      <div class="filters" role="group" aria-label="礼物分类">
-        <button data-filter="all" aria-pressed="true">全部</button>
-        <button data-filter="flowers" aria-pressed="false">浪漫花语</button>
-        <button data-filter="christmas" aria-pressed="false">圣诞限定</button>
-      </div>
-      <div class="choices">
-        <a class="tree-card rose" href="index.html" data-tree="rose" data-category="flowers">
-          <div class="landscape"><img src="assets/gallery-rose-960.33f46d45f4c6.webp" srcset="assets/gallery-rose-384.e2df79bd74ea.webp 384w, assets/gallery-rose-640.9d9893d46a1b.webp 640w, assets/gallery-rose-960.33f46d45f4c6.webp 960w" sizes="(max-width:900px) min(44vw,310px), min(22vw,326px)" alt="" fetchpriority="high"></div>
-          <div class="copy">
-            <h2>赤焰玫瑰</h2>
-            <p>熔金花瓣 <b>·</b> 内部流光</p>
-            <span class="enter">开始定制<svg aria-hidden="true"><use href="#arrow"/></svg></span>
-          </div>
-        </a>
-        <a class="tree-card ephemeral" href="ephemeral.html" data-tree="ephemeral" data-category="flowers">
-          <div class="landscape"><img src="assets/gallery-ephemeral-960.f16defbe08c7.webp" srcset="assets/gallery-ephemeral-384.0dd703f0837e.webp 384w, assets/gallery-ephemeral-640.c01af3c7c2e8.webp 640w, assets/gallery-ephemeral-960.f16defbe08c7.webp 960w" sizes="(max-width:900px) min(44vw,310px), min(22vw,326px)" alt="" fetchpriority="high"></div>
-          <div class="copy">
-            <h2>昙花一现</h2>
-            <p>琉璃花瓣 <b>·</b> 长按绽放</p>
-            <span class="enter">开始定制<svg aria-hidden="true"><use href="#arrow"/></svg></span>
-          </div>
-        </a>
-        <a class="tree-card pink" href="pink.html" data-tree="pink" data-category="christmas">
-          <div class="landscape"><img src="assets/gallery-pink-1122.494253695f12.webp" srcset="assets/gallery-pink-384.3c935d616e84.webp 384w, assets/gallery-pink-640.1ab19fdfa7e9.webp 640w, assets/gallery-pink-1122.494253695f12.webp 1122w" sizes="(max-width:900px) min(58vw,410px), min(29vw,430px)" alt=""></div>
-          <div class="copy">
-            <h2>粉雪圣诞树</h2>
-            <p>相册环绕 <b>·</b> 浪漫信笺</p>
-            <span class="enter">开始定制<svg aria-hidden="true"><use href="#arrow"/></svg></span>
-          </div>
-        </a>
-        <a class="tree-card blue" href="starlit.html" data-tree="starlit" data-category="christmas">
-          <div class="landscape"><img src="assets/gallery-starlit-1080.6dc427c2b916.webp" srcset="assets/gallery-starlit-384.ea08918fe11b.webp 384w, assets/gallery-starlit-640.05107813f62b.webp 640w, assets/gallery-starlit-1080.6dc427c2b916.webp 1080w" sizes="(max-width:900px) min(58vw,410px), min(29vw,430px)" alt=""></div>
-          <div class="copy">
-            <h2>星光圣诞树</h2>
-            <p>极光倒影 <b>·</b> 璀璨烟花</p>
-            <span class="enter">开始定制<svg aria-hidden="true"><use href="#arrow"/></svg></span>
-          </div>
-        </a>
-      </div>
-    </main>
-    
+    <div class="cards">
+      <a class="card tone-rose" href="index.html">
+        <h3>赤焰玫瑰</h3>
+        <p>熔金花瓣 · 内部流光</p>
+        <span class="go">开始定制 →</span>
+      </a>
+      <a class="card tone-ice" href="ephemeral.html">
+        <h3>昙花一现</h3>
+        <p>琉璃花瓣 · 长按绽放</p>
+        <span class="go">开始定制 →</span>
+      </a>
+      <a class="card tone-pink" href="pink.html">
+        <h3>粉雪圣诞树</h3>
+        <p>相册环绕 · 浪漫信笺</p>
+        <span class="go">开始定制 →</span>
+      </a>
+      <a class="card tone-star" href="starlit.html">
+        <h3>星光圣诞树</h3>
+        <p>雪光倒影 · 璀璨烟花</p>
+        <span class="go">开始定制 →</span>
+      </a>
+    </div>
+    <div class="foot">CRIMSON ROSE · GALLERY</div>
   </div>
-  <dialog id="shares" aria-labelledby="mine-title">
-    <button class="close" aria-label="关闭"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
-    <svg class="box"><use href="#gift"/></svg>
-    <h2 id="mine-title">我的分享</h2>
-    <div id="records"></div>
-    <div id="share-message" role="status"></div>
-    <button class="choose">挑选礼物</button>
-  </dialog>
-  <audio id="carol" preload="none" loop src="assets/music-winter-wish.3cbdb00cd5f4.m4a"></audio>
-  <div id="notice" role="status"></div>
 </body>
 </html>
