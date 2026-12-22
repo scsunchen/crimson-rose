@@ -27,8 +27,8 @@ jobs:
       - name: Normalize asset paths
         run: |
           for f in *.html; do
-            sed -i 's#<base href="/app/app_17mpb8gbmnt/">##g' "$f"
-            sed -i 's#/app/app_17mpb8gbmnt/#./#g' "$f"
+            sed -i -E 's#<base[^>]*href="/app/[^"]*"[^>]*>##g' "$f"
+            sed -i -E 's#/app/app_[A-Za-z0-9]+/#./#g' "$f"
           done
 
       - uses: actions/configure-pages@v5

@@ -15,9 +15,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in *.html; do
-            sed -i 's#<base href="/app/app_17mpb8gbmnt/">##g' "$f"
-            sed -i 's#/app/app_17mpb8gbmnt/#./#g' "$f"
-            echo "$f base=$(grep -c '<base' "$f" || true) leftover=$(grep -c 'app_17mpb8gbmnt' "$f" || true)"
+            sed -i -E 's#<base[^>]*href="/app/[^"]*"[^>]*>##g' "$f"
+            sed -i -E 's#/app/app_[A-Za-z0-9]+/#./#g' "$f"
+            echo "$f base=$(grep -c '<base' "$f" || true) leftover=$(grep -c '/app/app_' "$f" || true)"
           done
           git add -A
           if git diff --cached --quiet; then echo "nothing to change"; else git commit -m "fix: 移除平台注入的 base 标签，修复 GitHub Pages 资源 404 黑屏" && git push; fi
