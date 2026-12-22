@@ -1,0 +1,49 @@
+name: Render check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          npm i puppeteer@23 --no-fund --no-audit --loglevel=error
+          cat > shot.cjs <<'JS'
+          const puppeteer = require('puppeteer');
+          const base = 'https://scsunchen.github.io/crimson-rose/';
+          (async () => {
+            const b = await puppeteer.launch({ args: ['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+            for (const [p, name] of [['', 'home'], ['gallery.html', 'gallery']]) {
+              const page = await b.newPage();
+              await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+              const cdp = await page.createCDPSession();
+              await cdp.send('Network.enable');
+              await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+              const errs = [];
+              page.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+              await page.goto(base + p + '?cb=' + Date.now(), { waitUntil: 'networkidle2', timeout: 90000 });
+              if (p === '') {
+                await new Promise(r => setTimeout(r, 6000));
+                await page.mouse.move(195, 500);
+                await page.mouse.down();
+                for (let i = 0; i < 110; i++) { await page.mouse.move(195 + Math.sin(i / 6) * 3, 500 + Math.cos(i / 6) * 3); await new Promise(r => setTimeout(r, 120)); }
+                await page.mouse.up();
+                await new Promise(r => setTimeout(r, 1500));
+              } else {
+                await new Promise(r => setTimeout(r, 4000));
+              }
+              await page.screenshot({ path: `shot_${name}.png` });
+              const dom = await page.evaluate(() => ({ t: document.title, h: [...document.querySelectorAll('h1')].map(e => e.textContent.trim()).slice(0, 2), credit: document.body.innerText.includes('高桥凉粉') }));
+              console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0, 4)) + ' dom=' + JSON.stringify(dom));
+              await page.close();
+            }
+            await b.close();
+          })();
+          JS
+          node shot.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live-shots, path: 'shot_*.png' }
