@@ -2,10 +2,6 @@ name: Probe3 render
 
 on:
   workflow_dispatch:
-    inputs:
-      url:
-        description: url
-        default: https://scsunchen.github.io/crimson-rose/
 
 jobs:
   r:
@@ -14,50 +10,47 @@ jobs:
       - name: Install
         run: npm i puppeteer@23 >/dev/null 2>&1 && echo installed
       - name: Render
-        env:
-          IN_URL: ${{ inputs.url }}
         run: |
           cat > r.js <<'JS'
           const puppeteer = require('puppeteer');
           const fs = require('fs');
           (async () => {
-            const url = process.env.IN_URL || 'https://scsunchen.github.io/crimson-rose/';
-            const logs = [];
+            const base = 'https://scsunchen.github.io/crimson-rose/';
+            const pages = ['', 'gallery.html'];
             const browser = await puppeteer.launch({
               args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',
                      '--no-sandbox','--disable-setuid-sandbox','--ignore-gpu-blocklist','--enable-webgl'],
               defaultViewport: { width: 390, height: 844 }
             });
-            const page = await browser.newPage();
-            page.on('console', m => logs.push(`[${m.type()}] ${m.text().slice(0,200)}`));
-            page.on('pageerror', e => logs.push(`[pageerror] ${String(e).slice(0,200)}`));
-            page.on('requestfailed', r => logs.push(`[reqfail] ${r.url().slice(0,120)} :: ${r.failure() && r.failure().errorText}`));
-            page.on('response', r => { if (r.status() >= 400) logs.push(`[${r.status()}] ${r.url().slice(0,120)}`); });
-            try {
-              await page.goto(url, { waitUntil: 'load', timeout: 90000 });
-            } catch (e) { logs.push('[goto] ' + e.message); }
-            await new Promise(r => setTimeout(r, 20000));
-            await page.screenshot({ path: 'a.jpg', type: 'jpeg', quality: 60 });
-            const info = await page.evaluate(() => {
-              const cs = getComputedStyle(document.body);
-              const cvs = [...document.querySelectorAll('canvas')].map(c => c.width + 'x' + c.height);
-              let gl = 'none';
-              try { const c = document.querySelector('canvas');
-                gl = c ? (c.getContext('webgl2') ? 'webgl2' : (c.getContext('webgl') ? 'webgl1' : 'null-ctx')) : 'no-canvas';
-              } catch (e) { gl = 'err:' + e.message }
-              return { title: document.title, bg: cs.backgroundColor, color: cs.color,
-                text: (document.body.innerText || '').slice(0, 200), canvases: cvs, gl,
-                sheets: [...document.styleSheets].map(s => s.href),
-                scripts: [...document.scripts].map(s => s.src).slice(0, 10),
-                html: document.documentElement.outerHTML.length };
-            });
-            console.log('INFO ' + JSON.stringify(info));
-            console.log('LOGS');
-            logs.slice(0, 60).forEach(l => console.log('  ' + l));
-            const data = fs.readFileSync('a.jpg').toString('base64');
-            console.log('SHOT_B64_START');
-            for (let i = 0; i < data.length; i += 1200) console.log(data.slice(i, i + 1200));
-            console.log('SHOT_B64_END');
+            for (let k = 0; k < pages.length; k++) {
+              const page = await browser.newPage();
+              const logs = [];
+              page.on('console', m => logs.push(`[${m.type()}] ${m.text().slice(0,150)}`));
+              page.on('pageerror', e => logs.push(`[pageerror] ${String(e).slice(0,150)}`));
+              page.on('response', r => { if (r.status() >= 400) logs.push(`[${r.status()}] ${r.url().slice(0,110)}`); });
+              try { await page.goto(base + pages[k], { waitUntil: 'load', timeout: 90000 }); }
+              catch (e) { logs.push('[goto] ' + e.message); }
+              await new Promise(r => setTimeout(r, 18000));
+              await page.screenshot({ path: `s${k}.jpg`, type: 'jpeg', quality: 55 });
+              const info = await page.evaluate(() => {
+                const cs = getComputedStyle(document.body);
+                return { title: document.title, bg: cs.backgroundColor,
+                  canvases: [...document.querySelectorAll('canvas')].map(c => c.width + 'x' + c.height),
+                  dockButtons: document.querySelectorAll('#editorDock button, .dock button').length,
+                  audio: !!document.querySelector('#audio'),
+                  imgs: [...document.images].map(i => i.src.split('/').pop() + ':' + (i.complete && i.naturalWidth > 0 ? 'ok' : 'FAIL')).slice(0, 8),
+                  text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 160) };
+              });
+              console.log(`INFO${k} ` + JSON.stringify(info));
+              logs.slice(0, 15).forEach(l => console.log(`  LOG${k} ${l}`));
+              await page.close();
+            }
+            for (let k = 0; k < pages.length; k++) {
+              const data = fs.readFileSync(`s${k}.jpg`).toString('base64');
+              console.log(`SHOT${k}_START`);
+              for (let i = 0; i < data.length; i += 1200) console.log(data.slice(i, i + 1200));
+              console.log(`SHOT${k}_END`);
+            }
             await browser.close();
           })();
           JS
