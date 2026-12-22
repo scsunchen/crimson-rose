@@ -67,6 +67,12 @@ jobs:
             const pages = [['', 'home'], ['gallery.html', 'gallery'], ['ephemeral.html', 'ephemeral'], ['pink.html', 'pink'], ['starlit.html', 'starlit']];
             for (const [p, name] of pages) {
               const page = await b.newPage();
+              const cdp = await page.createCDPSession();
+              await cdp.send('Network.enable');
+              await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+              await page.setExtraHTTPHeaders({ 'Cache-Control': 'no-cache', Pragma: 'no-cache' });
+              const html = [];
+              page.on('response', async r => { if (r.request().resourceType() === 'document') { try { html.push(r.url().slice(-28) + ' len=' + (await r.text()).length); } catch (e) {} } });
               await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
               const errs = [];
               page.on('pageerror', e => errs.push(String(e).slice(0, 200)));
@@ -75,7 +81,7 @@ jobs:
               await page.goto(base + p + (p ? '?' : '?') + cb, { waitUntil: 'networkidle2', timeout: 90000 });
               await new Promise(r => setTimeout(r, p === '' ? 14000 : 11000));
               await page.screenshot({ path: `shot_${name}.png` });
-              console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0, 5)));
+              console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0, 5)) + ' doc=' + JSON.stringify(html.slice(-1)));
               await page.close();
             }
             await b.close();
