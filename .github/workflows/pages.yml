@@ -57,6 +57,7 @@ jobs:
       - name: Render check (real browser)
         if: always()
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
           npm i puppeteer@23 --no-fund --no-audit --loglevel=error
           cat > shot.cjs <<'JS'
           const puppeteer = require('puppeteer');
@@ -70,7 +71,8 @@ jobs:
               const errs = [];
               page.on('pageerror', e => errs.push(String(e).slice(0, 200)));
               page.on('requestfailed', r => errs.push('REQFAIL ' + r.url().slice(-60)));
-              await page.goto(base + p, { waitUntil: 'networkidle2', timeout: 90000 });
+              const cb = 'cb=' + Date.now();
+              await page.goto(base + p + (p ? '?' : '?') + cb, { waitUntil: 'networkidle2', timeout: 90000 });
               await new Promise(r => setTimeout(r, p === '' ? 14000 : 11000));
               await page.screenshot({ path: `shot_${name}.png` });
               console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0, 5)));
