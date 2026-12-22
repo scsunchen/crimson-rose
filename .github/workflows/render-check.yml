@@ -36,6 +36,14 @@ jobs:
                 await new Promise(r => setTimeout(r, 4000));
               }
               await page.screenshot({ path: `shot_${name}.png` });
+              if (p === '') {
+                await page.click('#palette');
+                await new Promise(r => setTimeout(r, 1200));
+                await page.screenshot({ path: 'shot_atelier.png' });
+                const n = await page.evaluate(() => document.querySelectorAll('#looks button').length);
+                const names = await page.evaluate(() => [...document.querySelectorAll('#looks button')].map(b => b.getAttribute('aria-label') || b.textContent.trim()).slice(0, 9));
+                console.log('ATELIER looks=' + n + ' ' + JSON.stringify(names));
+              }
               const dom = await page.evaluate(() => ({ t: document.title, h: [...document.querySelectorAll('h1')].map(e => e.textContent.trim()).slice(0, 2), credit: document.body.innerText.includes('高桥凉粉') }));
               console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0, 4)) + ' dom=' + JSON.stringify(dom));
               await page.close();
