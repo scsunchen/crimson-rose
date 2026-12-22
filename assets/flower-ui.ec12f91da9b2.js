@@ -1,5 +1,5 @@
 ;(window.__mcUnits=window.__mcUnits||{})["flower-ui"]=function(){
-(()=>{"use strict";const o=e=>document.getElementById(e),r=document.body,l=r.dataset.edition,c=l==="rose",a=r.classList.contains("editor"),p=new URLSearchParams(location.search),x=a&&p.get("remake")==="1",y=!a&&location.href==="about:srcdoc"&&window.frameElement?.id==="draftPlayer",E="gift.flowers."+l+".text.v1",L={to:"特别的你",sig:"抖音@高桥凉粉",poem:c?`我将银河揉成一朵玫瑰，
+(()=>{"use strict";const o=e=>document.getElementById(e),r=document.body,l=r.dataset.edition,c=l==="rose",a=r.classList.contains("editor"),p=new URLSearchParams(location.search),x=a&&p.get("remake")==="1",y=!a&&location.href==="about:srcdoc"&&window.frameElement?.id==="draftPlayer",E="gift.flowers."+l+".text.v1",L={to:"特别的你",sig:"抖音@某某某",poem:c?`我将银河揉成一朵玫瑰，
 把所有温柔藏进花瓣里。
 愿这片星光，
 替我陪伴你每一个夜晚。`:`昙花只开一瞬，
