@@ -1,0 +1,28 @@
+name: Fix asset paths
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strip doubao app prefix from html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in *.html; do
+            if grep -q "/app/app_17mpb8gbmnt/" "$f"; then
+              sed -i 's#/app/app_17mpb8gbmnt/#./#g' "$f"
+              echo "fixed $f"
+            fi
+          done
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to change"; else git commit -m "fix: 资源引用改为相对路径，修复 GitHub Pages 黑屏" && git push; fi
+      - name: Report
+        run: |
+          echo "remaining absolute refs:"
+          grep -rc "/app/app_17mpb8gbmnt/" *.html || true
