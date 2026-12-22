@@ -23,14 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 兜底：把平台注入的绝对路径改回相对路径，避免再次出现 404 黑屏
+      # 兜底：平台注入的 <base href="/app/app_xxx/"> 会绕过站点根目录，必须去掉
       - name: Normalize asset paths
         run: |
           for f in *.html; do
-            if grep -q "/app/app_17mpb8gbmnt/" "$f"; then
-              sed -i 's#/app/app_17mpb8gbmnt/#./#g' "$f"
-              echo "normalized $f"
-            fi
+            sed -i 's#<base href="/app/app_17mpb8gbmnt/">##g' "$f"
+            sed -i 's#/app/app_17mpb8gbmnt/#./#g' "$f"
           done
 
       - uses: actions/configure-pages@v5
@@ -46,7 +44,7 @@ jobs:
 
       - name: Verify live site
         run: |
-          for path in "" "gallery.html" "ephemeral.html" "assets/rose-skin.fc9ad847fd94.css" "assets/rose-stage.612174e97a66.js"; do
+          for path in "" "gallery.html" "ephemeral.html" "assets/rose-skin.fc9ad847fd94.css" "assets/rose-stage.612174e97a66.js" "assets/bgm.5742542091cf.m4a"; do
             url="https://scsunchen.github.io/crimson-rose/$path"
             for i in 1 2 3 4 5; do
               code=$(curl -sS -o /tmp/live.html -w "%{http_code}" "$url")
@@ -57,5 +55,4 @@ jobs:
           done
           curl -sS "https://scsunchen.github.io/crimson-rose/" -o /tmp/home.html
           grep -o "<title>[^<]*</title>" /tmp/home.html || true
-          echo "absolute refs left in live html:"
-          grep -o "/app/app_17mpb8gbmnt/" /tmp/home.html | wc -l
+          echo "base tags left: $(grep -c '<base' /tmp/home.html || true)"
