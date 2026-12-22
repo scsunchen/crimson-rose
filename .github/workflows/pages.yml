@@ -72,7 +72,7 @@ jobs:
               await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
               await page.setExtraHTTPHeaders({ 'Cache-Control': 'no-cache', Pragma: 'no-cache' });
               const html = [];
-              page.on('response', async r => { if (r.request().resourceType() === 'document') { try { html.push(r.url().slice(-28) + ' len=' + (await r.text()).length); } catch (e) {} } });
+              page.on('response', async r => { if (r.request().resourceType() === 'document') { try { const t = await r.text(); html.push(r.url().slice(-24) + ' len=' + t.length + ' head=' + t.replace(/\s+/g, ' ').slice(0, 160)); } catch (e) {} } });
               await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
               const errs = [];
               page.on('pageerror', e => errs.push(String(e).slice(0, 200)));
@@ -81,7 +81,8 @@ jobs:
               await page.goto(base + p + (p ? '?' : '?') + cb, { waitUntil: 'networkidle2', timeout: 90000 });
               await new Promise(r => setTimeout(r, p === '' ? 14000 : 11000));
               await page.screenshot({ path: `shot_${name}.png` });
-              console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0, 5)) + ' doc=' + JSON.stringify(html.slice(-1)));
+              const dom = await page.evaluate(() => ({ h1: [...document.querySelectorAll('h1,h2')].map(e => e.textContent.trim()).slice(0, 3), seal: document.body.innerHTML.includes('轻触拆信'), pal: document.body.dataset.palette || '-', n: document.body.childElementCount }));
+              console.log('PAGE ' + name + ' errors=' + JSON.stringify(errs.slice(0, 5)) + ' doc=' + JSON.stringify(html.slice(-1)) + ' dom=' + JSON.stringify(dom));
               await page.close();
             }
             await b.close();
