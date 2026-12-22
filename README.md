@@ -1,25 +1,12 @@
-# 赤焰玫瑰 · Crimson Rose
+# 星河玫瑰 · STELLAR ROSE
 
-Three.js 实时渲染的水晶玫瑰礼物馆（星河玫瑰主题改色版），5 个页面，纯静态：
+Three.js 实时渲染的水晶玫瑰（原站完整引擎，未改渲染内核），按《3D星河玫瑰》设计稿重整产品层。
 
-| 页面 | 内容 |
-| --- | --- |
-| `index.html` | 赤焰玫瑰（酒红晶体 · 熔金描边 · 内部流光） |
-| `gallery.html` | 礼物馆（四款礼物入口） |
-| `ephemeral.html` | 昙花一现 |
-| `pink.html` | 粉雪圣诞树 |
-| `starlit.html` | 星光圣诞树 |
+- 默认配色：星河冰蓝（grade 0）；调色台内置 8 款预设：星河冰蓝 / 星河蓝金 / 紫晶幻梦 / 翡翠秘境 / 绯红之心 / 粉晶蔷薇 / 月光流银 / 琥珀星辰
+- 生长动画约 10 秒（星光落水 → 花枝 → 双叶 → 花苞 → 螺旋绽放 → 拉远）
+- 交互：短按「重新生长」重播（含约 1.2 秒消散）、长按 500ms 收拢并「松开绽放」、拖动旋转、滚轮/双指缩放 0.68–2.6、重置视角
+- 调色台：3 组取色器 + 5 项滑杆 + 环境设置（薄雾/水面涟漪）+ 保存配色（localStorage）
+- 多页面：`/` 玫瑰 · `/gallery.html` 礼物馆 · `/ephemeral.html` · `/pink.html` · `/starlit.html`
+- 已移除抖音署名与名片弹窗
 
-## 线上地址
-
-https://sccsunchen.github.io/crimson-rose/
-
-## 部署方式
-
-`.github/workflows/pages.yml`：checkout → `actions/configure-pages` → `upload-pages-artifact`（仓库根目录）→ `actions/deploy-pages` → 部署后用 curl 自检首页返回 200 才算成功。
-
-改完代码 push 到 `main` 即自动发布。
-
-## 说明
-
-原站视觉与着色器来自 `mc.prismsdev.com/rose`，本仓库做了主题配色（赤焰）与工程修复：底栏工具栏（颜色 / 音效 / 复位 / 全屏 / 复制链接）、音效改为自有 `<audio>` 在点击手势内同步播放、复制链接改为纯前端复制。
+构建：直接部署仓库根目录（GitHub Pages Actions）。

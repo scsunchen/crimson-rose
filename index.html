@@ -23,7 +23,7 @@
 </script>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#2A0710">
-    <title>赤焰玫瑰 · 星海永恒</title>
+    <title>星河玫瑰 · STELLAR ROSE</title>
     <link rel="icon" href="assets/rose-icon.9bc019f46794.svg">
   <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="assets/first-fonts.ed562d801c1d.css"><link rel="stylesheet" href="assets/site.63439636cb06.css"><link rel="stylesheet" href="assets/studio.f4e80619d57a.css"><link rel="stylesheet" href="assets/rose-skin.fc9ad847fd94.css"><link rel="stylesheet" href="assets/flower-form.ca48b7f9d74e.css"><script defer src="assets/qr.e9110a9effc0.js" data-unit="qr"></script>
@@ -36,7 +36,7 @@
     <main>
       <canvas id="sky" aria-label="星河中的赤焰水晶玫瑰。点击底部按钮重新生长，长按后松开绽放，拖动旋转，滚轮或双指缩放"></canvas>
       <header>
-        <h1>赤焰玫瑰<small>CRIMSON ROSE</small></h1>
+        <h1>星河玫瑰<small>STELLAR ROSE</small></h1>
         <nav aria-label="展示设置">
           <button id="palette" class="circle" aria-label="光影调色" aria-expanded="false" aria-controls="atelier" title="光影调色">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -64,7 +64,7 @@
         </div>
         <div class="atelier-scroll">
           <div class="looks-head">
-            <strong id="look-name" aria-live="polite">赤焰玫瑰</strong>
+            <strong id="look-name" aria-live="polite">星河冰蓝</strong>
             <button id="restore-look" hidden>我的配色</button>
           </div>
           <div id="looks" role="group" aria-label="色彩预设"></div>
@@ -331,4 +331,18 @@
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
-</script></body></html>
+</script><script>
+/* 移除抖音署名弹窗：不展示名片/抖音号引导 */
+(function(){
+  var sm = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function(){
+    if(this && this.id === 'followPrompt'){ return; }
+    return sm.apply(this, arguments);
+  };
+  document.addEventListener('DOMContentLoaded', function(){
+    var d = document.getElementById('followPrompt');
+    if(d){ d.remove(); }
+  });
+})();
+</script>
+</body></html>
