@@ -15,7 +15,12 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          get() { curl -sSL -k --http1.1 --connect-timeout 10 --max-time 60 --retry 3 --retry-delay 2 -o "$1" "$2"; }
+          get() { for i in 1 2 3 4 5; do
+              if curl -sSL -k --http1.1 --connect-timeout 30 --max-time 120 --retry 2 --retry-all-errors -o "$1" "$2"; then
+                if [ -s "$1" ] && [ "$(wc -c < "$1")" -gt 1000 ]; then return 0; fi
+              fi
+              echo "retry $i for $1"; sleep 5
+            done; return 1; }
           get index.html     "https://aka.doubaocdn.com/s/O42IRTwF1J"
           get gallery.html   "https://aka.doubaocdn.com/s/E949wtUtEn"
           get ephemeral.html "https://aka.doubaocdn.com/s/GW4sYAvGV1"
